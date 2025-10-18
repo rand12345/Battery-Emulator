@@ -727,6 +727,17 @@ void mqtt_client_loop(void) {
 }
 
 bool mqtt_publish(const char* topic, const char* mqtt_msg, bool retain) {
+#ifndef NONBLOCKING
+  logging.printf("MQTT", "Publishing topic: %s | size: %u bytes", topic, (unsigned)payload_len);
   int msg_id = esp_mqtt_client_publish(client, topic, mqtt_msg, strlen(mqtt_msg), MQTT_QOS, retain);
+#else
+  logging.printf("MQTT NB", "Publishing topic: %s | size: %u bytes", topic, (unsigned)strlen(mqtt_msg));
+  int msg_id = esp_mqtt_client_enqueue(client, topic, mqtt_msg, payload_len, MQTT_QOS, retain, true);
+
+  if (msg_id < 0) {
+    logging.printf("MQTT NB", "Enqueue failed (code %d), falling back to publish", msg_id);
+    msg_id = esp_mqtt_client_publish(client, topic, mqtt_msg, payload_len, MQTT_QOS, retain);
+  }
+#endif
   return msg_id > -1;
 }

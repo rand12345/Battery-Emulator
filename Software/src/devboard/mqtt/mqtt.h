@@ -34,6 +34,8 @@
 #ifndef __MQTT_H__
 #define __MQTT_H__
 
+#define NONBLOCKING
+
 #include <Arduino.h>
 #include <string>
 #include <vector>
